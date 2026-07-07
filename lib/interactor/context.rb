@@ -52,11 +52,18 @@ module Interactor
     #   # => 2170969340
     #
     # Returns the Interactor::Context.
+    # Raises ArgumentError if the argument is not nil, an Interactor::Context
+    #   or an object responding to each_pair (like a Hash).
     def self.build(context = {})
       if self === context
         context
-      else
+      elsif context.nil? || context.respond_to?(:each_pair)
         new(context)
+      else
+        raise ArgumentError,
+          "Expected a Hash or an object responding to #each_pair, " \
+          "got #{context.class}. Did you mean to pass keyword arguments? " \
+          "(e.g. MyInteractor.call(foo: \"bar\"))"
       end
     end
 

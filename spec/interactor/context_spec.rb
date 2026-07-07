@@ -27,6 +27,31 @@ module Interactor
         }
       end
 
+      it "builds an empty context if nil is given" do
+        context = Context.build(nil)
+
+        expect(context).to be_a(Context)
+        expect(context.send(:table)).to eq({})
+      end
+
+      it "accepts any object responding to #each_pair" do
+        hash_like = double(:hash_like)
+        allow(hash_like).to receive(:each_pair) do |&block|
+          {foo: "bar"}.each_pair(&block)
+        end
+
+        context = Context.build(hash_like)
+
+        expect(context).to be_a(Context)
+        expect(context.foo).to eq("bar")
+      end
+
+      it "raises a helpful error when given a non-hash argument" do
+        expect {
+          Context.build("baz")
+        }.to raise_error(ArgumentError, /String/)
+      end
+
       it "preserves an already built context" do
         context1 = Context.build(foo: "bar")
         context2 = Context.build(context1)
